@@ -24,3 +24,12 @@ export interface LayoutSettings {
   gridLayout: GridLayout;
   updatedAt: string;
 }
+
+// Single shared admin account — passwordHash is "iterations:saltHex:hashHex"
+// (see admin-password.ts). Not a multi-user system, just a changeable
+// credential instead of a fixed env var.
+export interface AdminAccount {
+  email: string;
+  passwordHash: string;
+  updatedAt: string;
+}

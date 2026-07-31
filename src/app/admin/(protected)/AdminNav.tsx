@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/admin", label: "Linhas de negócio", exact: true },
   { href: "/admin/layout", label: "Layout" },
   { href: "/admin/marca", label: "Marca" },
+  { href: "/admin/conta", label: "Conta" },
 ];
 
 export function AdminNav() {

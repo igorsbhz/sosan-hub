@@ -13,7 +13,7 @@ export default async function AdminBrandingPage() {
     <div>
       <AdminPageHeader
         title="Marca"
-        subtitle="Logo do grupo, exibida centralizada na barra superior da landing page."
+        subtitle="Logo do grupo, exibida centralizada na barra superior da landing page e usada como favicon do site."
       />
       <div className="mt-6 max-w-xl">
         <GroupLogoForm logoUrl={settings.logoUrl} />

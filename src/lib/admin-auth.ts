@@ -1,7 +1,12 @@
-// Minimal password-gate for /admin — Web Crypto only (no node:crypto) so
-// this file is safe to import from proxy.ts regardless of runtime. This
-// protects a small internal tool; if the team grows past a couple of
-// operators, swap this for real per-user accounts.
+// Session-cookie gate for /admin — Web Crypto only (no node:crypto) so this
+// file is safe to import from proxy.ts regardless of runtime. Protects a
+// small internal tool; if the team grows past a couple of operators, swap
+// this for real per-user accounts.
+//
+// The actual login password is checked against a stored, changeable hash
+// (see admin-account-store.ts / admin-password.ts) — getAdminPassword()
+// below is only the one-time seed value used the very first time that
+// stored account is created.
 
 export const ADMIN_COOKIE = "sosan_hub_admin_session";
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12h
@@ -10,7 +15,7 @@ const encoder = new TextEncoder();
 let warnedPassword = false;
 let warnedSecret = false;
 
-function getAdminPassword() {
+export function getAdminPassword() {
   const value = process.env.ADMIN_PASSWORD;
   if (!value) {
     if (!warnedPassword) {
@@ -56,21 +61,13 @@ async function hmac(payload: string, secret: string) {
   return toHex(signature);
 }
 
-function timingSafeEqual(a: string, b: string) {
+export function timingSafeEqual(a: string, b: string) {
   if (a.length !== b.length) return false;
   let mismatch = 0;
   for (let i = 0; i < a.length; i++) {
     mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
   }
   return mismatch === 0;
-}
-
-export async function verifyAdminPassword(password: string) {
-  const expected = getAdminPassword();
-  // Pad both to the same length before comparing so this doesn't leak
-  // password length via early-exit timing.
-  const maxLen = Math.max(password.length, expected.length);
-  return timingSafeEqual(password.padEnd(maxLen, "\0"), expected.padEnd(maxLen, "\0"));
 }
 
 export async function createAdminSessionToken() {

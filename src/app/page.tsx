@@ -3,6 +3,7 @@ import { getGroupSettings } from "@/lib/group-settings-store";
 import { getLayoutSettings } from "@/lib/layout-settings-store";
 import { gridDimensions } from "@/lib/grid-dimensions";
 import { Wordmark } from "@/components/layout/Wordmark";
+import { HubTutorialHint } from "@/components/HubTutorialHint";
 
 // Business lines, the group logo and the grid layout are admin-editable at
 // runtime (see /admin), so this page can't be statically cached at build
@@ -67,6 +68,8 @@ export default async function HubPage() {
           );
         })}
       </main>
+
+      <HubTutorialHint />
     </div>
   );
 }
