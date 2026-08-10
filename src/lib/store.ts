@@ -26,17 +26,33 @@ function blobPathname(name: string) {
 export async function readJSON<T>(name: string, seed: T): Promise<T> {
   if (useBlob) {
     const pathname = blobPathname(name);
-    const { blobs } = await list({ prefix: pathname, limit: 1 });
-    const match = blobs.find((b) => b.pathname === pathname);
+
+    let match;
+    try {
+      const { blobs } = await list({ prefix: pathname, limit: 1 });
+      match = blobs.find((b) => b.pathname === pathname);
+    } catch (err) {
+      // Don't let a Blob outage take the whole page down — degrade to the
+      // seed and let whoever reads the logs figure out why (e.g. a
+      // suspended store returns 403 "Your store is blocked" for reads).
+      console.error(`[store] list() failed for ${pathname}:`, err);
+      return seed;
+    }
+
     if (!match) {
       await writeJSON(name, seed);
       return seed;
     }
+
     try {
       const res = await fetch(match.url, { cache: "no-store" });
-      if (!res.ok) return seed;
+      if (!res.ok) {
+        console.error(`[store] fetch failed for ${pathname}: HTTP ${res.status} ${res.statusText}`);
+        return seed;
+      }
       return (await res.json()) as T;
-    } catch {
+    } catch (err) {
+      console.error(`[store] fetch threw for ${pathname}:`, err);
       return seed;
     }
   }
